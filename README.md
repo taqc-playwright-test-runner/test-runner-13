@@ -1,5 +1,63 @@
 # Coffee Cart — Playwright Test Runner
 
+Мої відповіді — Завдання 1
+
+Репортер list використовується для локального запуску, оскільки він миттєво виводить результати безпосередньо в термінал. html генерує детальний візуальний звіт із логами та трейсами, що зручно для глибокого дебагу та поширення результатів з командою. junit створює XML-файл, який легко інтегрується з CI/CD системами (наприклад, Jenkins чи GitHub Actions) для автоматичної побудови графіків та дашбордів.
+
+Аналіз впалого тесту:
+
+Що впало: Локатор page.getByText('Espresso', { exact: true }).first() на сторінці корзини повернув помилку "Expected: visible, Received: hidden".
+
+Як впало: Тест успішно додав два напої, перейшов у корзину (клік по Cart page) і спробував перевірити наявність доданих товарів, але впав по таймауту.
+
+Чому (root cause): Метод .first() знаходив елемент "Espresso" з головного меню, яке на сторінці корзини залишається в DOM-дереві, але стає прихованим (hidden). Справжній текст товару в корзині рендериться нижче по DOM-дереву.
+
+Завдання 2 — Перевірити свій аналіз через AI-агента
+
+Відповідь агента:
+
+WHAT failed — The assertion await expect(page.getByText('Espresso', { exact: true }).first()).toBeVisible() failed because the resolved element was hidden.
+
+HOW it failed — After navigating to the cart page, the test checked for the visibility of the first element matching 'Espresso', but it remained hidden, causing a timeout after 5000ms.
+
+WHY it failed — The .first() method targeted the hidden 'Espresso' element from the background main menu rather than the visible list item in the cart.
+
+Порівняння з власним аналізом:
+Висновки в ціломк збіглися. Агент так само вказав, що проблема полягає в знаходженні прихованого елемента з іншої частини сторінки через використання методу .first(). Розбіжностей в аналізі в цілому не було, я підтвердила  причину некоректної роботи локатора.
+
+Оцінка дотримання обмежень:
+Агент як і очікувалось суворо дотримався встановлених обмежень. Він вивів лише необхідні пункти, не пропонував змінити .first() на .last() і не писав зайвого тексту чи порад щодо виправлення коду.
+
+Завдання 3
+Що було не так і як виправлено:
+
+Кнопка Checkout: Метод .getByTestId('checkout') не працював, бо сайт використовує атрибут data-test. Виправлено додаванням testIdAttribute: 'data-test' у файл playwright.config.ts.
+
+Іконка корзини: Локатор getByRole('link', { name: 'cart (2)' }) падав через те, що aria-label перекривав видимий текст. Замінено на getByLabel(/Cart page for 2/i).
+
+Форма оплати: Поля getByPlaceholder падали, бо насправді на сайті це <label>. Виправлено на getByLabel('Name') та getByLabel('Email').
+
+Елементи в корзині: .first() падав через приховане меню на фоні. Виправлено заміною .first() на .last().
+
+Чи збіглось з початковою гіпотезою:
+Так, реальні виправлення повністю підтвердили гіпотези: тести падали саме через специфічну DOM-структуру програми (кастомні test-id, aria-labels та приховані елементи).
+
+Завдання 4
+Додати власний репортер
+
+test-results/results.xml
+
+## Підсумок: що здавати
+
+# | Артефакт | Завдання |
+|---|---|---|
+| 3 | Скриншот терміналу з результатом прогону тестів | ![Термінал 1](screenshots/task1-html.png , screenshots/task1-terminal1.png, screenshots/task1-terminal2.pn) |
+| 4 | Скриншоти HTML-репорту та Trace Viewer впалого тесту | ![HTML Report](завтикала) |
+| 5 | Скриншот успішного прогону (всі тести green) | ![Успішний прогон](screenshots/task3-html-green.png, screenshots/task3-terminal-green.png) |
+| 6 | Скриншот терміналу з виводом власного репортера | ![Кастомний репортер](screenshots/task4-reporter.png) |
+
+
+
 🇺🇦 [Українська](#українська) | 🇬🇧 [English](#english)
 
 ---
